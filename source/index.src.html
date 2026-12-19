@@ -13561,7 +13561,10 @@ const _pubX85e=sc85PubExtra;sc85PubExtra=function(d){const o=_pubX85e(d);o.event
 
 const _scSeed85e=scSeed;scSeed=function(){const d=_scSeed85e(),ids=d.members.filter(m=>m.status==='activo').slice(0,6).map(m=>m.id);(d.events85||[]).forEach(e=>{if(e.id==='ev1')e.who=ids});return d};
 /* para la demo en vivo (/demo/): acceso a las versiones finales de estas funciones */
+if(window.OSS_DEMO_COMO==='escuela'||window.OSS_DEMO_COMO==='alumno'){intro67=function(){return false}}
 window.OSSX={seed:()=>scSeed(),memberData:(d,m)=>clMemberData(d,m),pub:d=>sc85PubExtra(d),
+ autoLogin:(email,pw)=>{if(!window.OSS_DEMO||uid())return;const el=document.getElementById('in67');if(el)el.remove();const b=document.querySelector('[data-act=acct-open][data-v=login]');if(b)b.click();else act26({dataset:{act:'acct-open',v:'login'}},'acct-open','login');ACC.mode='login';ACC.err='';ACC.email=email;render();
+  setTimeout(()=>{const e=document.getElementById('acc-email');if(e)e.value=email;const p=document.getElementById('acc-pw');if(p)p.value=pw;act26(null,'acc-pw')},150)},
  demoStudent:()=>{if(!window.OSS_DEMO||!uid()||S.a)return;S.goals=EX_GOALS.slice();S.focus='comp';S.a=clone(EXAMPLE);S.example=false;seedExample();S.phaseApp=true;S.ob=null;S.profileDone=true;S.acctOpen=false;S.tab='hoy';S.view=null;save();render();pushState();try{RS79.at=0;clRestore79()}catch(e){}}};
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});

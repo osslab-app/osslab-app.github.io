@@ -222,3 +222,50 @@ def test_alumna_de_ejemplo(demo):
     E.wait_for_timeout(3000)
     assert ev(E, "scD().members.some(m=>m.name==='Marta García'&&m.link)")
     assert real == [] and A.errors == [] and E.errors == []
+
+
+def test_enlaces_directos_escuela_alumno_y_desde_cero(browser):
+    """?como=escuela y ?como=alumno entran sin escribir nada; ?como=nuevo deja este móvil desde cero (con «Ver un ejemplo»)."""
+    d = tempfile.mkdtemp(prefix='osslab_demo_')
+    os.makedirs(os.path.join(d, 'demo'))
+    _demo_copy(d)
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+    real = []
+    ctx.route('**/*.supabase.co/**', lambda r: (real.append(r.request.url), r.abort()))
+    ctx.route('**/fonts.g*/**', lambda r: r.abort())
+    url = 'file://' + os.path.join(d, 'demo', 'index.html')
+
+    def abrir(q):
+        pg = ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.errors = errs
+        pg.goto(url + q)
+        pg.wait_for_timeout(5500)
+        return pg
+
+    E = abrir('?como=escuela')
+    assert ev(E, 'SC.on&&scD().school.code') == 'OSS-DEMO', 'Entra directo en la escuela de ejemplo'
+    assert E.locator('#in67').count() == 0 and '?como' not in E.url
+    A = abrir('?como=alumno')
+    assert ev(A, '!!uid()&&!SC.on&&S.phaseApp'), 'Entra directo como alumna en su app'
+    assert ev(A, 'S.link&&S.link.status') == 'vinculado'
+    # la escuela le manda una tarea y le llega
+    ev(E, """(()=>{const d=scD();d.tasks=d.tasks||[];d.tasks.unshift({id:'tdemo',type:'test',quiz:'n1',title:'',tgt:{k:'all'},due:iso(addD(today(),7)),created:iso(today()),done:{}});scSave();return clPushStaff(true)})()""")
+    E.wait_for_timeout(1500)
+    ev(A, "clPullStudent().then(()=>{S.tab='hoy';S.view=null;render()})")
+    A.wait_for_timeout(1500)
+    assert ev(A, "tkList().some(t=>t.id==='tdemo')"), 'La tarea de la escuela llega a la alumna'
+    # recargar no la saca de su sesión
+    A.reload()
+    A.wait_for_timeout(2500)
+    assert ev(A, '!!uid()')
+    # desde cero: sin sesión, con intro y «Ver un ejemplo»
+    N = abrir('?como=nuevo')
+    assert ev(N, '!uid()&&!S.a')
+    N.wait_for_selector('[data-i73]', timeout=15000)
+    assert real == []
+    for p in (E, A, N):
+        assert p.errors == [], p.errors
+    ctx.close()
+    shutil.rmtree(d, ignore_errors=True)
