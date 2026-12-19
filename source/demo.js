@@ -13,6 +13,12 @@ function shim(back){return {getItem:function(k){return back.getItem(PFX+k)},setI
  clear:function(){for(var j=back.length-1;j>=0;j--){var x=back.key(j);if(x&&x.indexOf(PFX)===0)back.removeItem(x)}}}}
 try{Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return LSHIM}})}catch(e){}
 var LSHIM=shim(realSS);
+/* enlaces directos: ?como=escuela · ?como=alumno (entra sin escribir nada) · ?como=nuevo (este móvil desde cero) */
+var COMO=(location.search.match(/[?&]como=(escuela|alumno|nuevo)/)||[])[1]||null;
+if(COMO){LSHIM.clear();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+window.OSS_DEMO_COMO=COMO;
+var DEMO_ACC={escuela:['profe@demo.osslab','demo1234'],alumno:['alumno@demo.osslab','demo1234']};
+function autoLogin(){var a=DEMO_ACC[COMO];if(!a)return;var n=0;(function go(){var X=window.OSSX;if(X&&X.autoLogin){X.autoLogin(a[0],a[1])}else if(n++<50)setTimeout(go,100)})()}
 
 /* ---- base de datos simulada (compartida entre pestañas) ---- */
 var PK={profiles:['id'],app_state:['user_id'],academy_state:['academy_id'],academy_pub:['academy_id'],member_pub:['academy_id','profile_id'],att_claims:['academy_id','profile_id','key'],task_claims:['academy_id','profile_id','task_id'],join_requests:['id'],feedback:['id']};
@@ -154,6 +160,6 @@ var css='#dm-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px
  '.dm-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top));z-index:2147483002;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);width:420px;padding:12px 14px;border:0;border-radius:16px;background:rgb(255 255 255);color:rgb(20 24 28);box-shadow:0 12px 40px rgb(0 0 0 / .35);font:14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;animation:dmIn .35s cubic-bezier(.2,.9,.3,1.2)}.dm-toast span{display:grid;flex:1}.dm-toast small{color:rgb(100 110 120)}.dm-toast em{font-style:normal;font-weight:700;color:rgb(10 120 170)}@keyframes dmIn{from{transform:translate(-50%,-30px);opacity:0}}'+
  '#dm-rs,#dm-help{position:fixed;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top));z-index:2147483002;width:min(420px,calc(100vw - 20px));box-sizing:border-box;padding:16px;border-radius:16px;background:rgb(255 255 255);color:rgb(20 24 28);box-shadow:0 12px 40px rgb(0 0 0 / .4);font:14px/1.45 Inter,system-ui,sans-serif}#dm-rs div{display:flex;gap:8px;justify-content:flex-end}#dm-rs button,#dm-help button{border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;cursor:pointer;background:rgb(0 0 0 / .07)}#dm-rs .pri{background:rgb(200 60 50);color:rgb(255 255 255)}#dm-help ol{padding-left:18px;margin:8px 0}#dm-help button{background:rgb(10 120 170);color:rgb(255 255 255)}';
 var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){mount();setTimeout(autoLogin,300)});else{mount();setTimeout(autoLogin,300)}
 window.OSS_DEMO_API={db:load,reset:function(){realLS.removeItem(DBK);LSHIM.clear()},openBox:openBox,unread:unread};
 })();
