@@ -13597,6 +13597,57 @@ window.OSSX={seed:()=>scSeed(),memberData:(d,m)=>clMemberData(d,m),pub:d=>sc85Pu
  autoLogin:(email,pw)=>{if(!window.OSS_DEMO||uid())return;const el=document.getElementById('in67');if(el)el.remove();const b=document.querySelector('[data-act=acct-open][data-v=login]');if(b)b.click();else act26({dataset:{act:'acct-open',v:'login'}},'acct-open','login');ACC.mode='login';ACC.err='';ACC.email=email;render();
   setTimeout(()=>{const e=document.getElementById('acc-email');if(e)e.value=email;const p=document.getElementById('acc-pw');if(p)p.value=pw;act26(null,'acc-pw')},150)},
  demoStudent:()=>{if(!window.OSS_DEMO||!uid()||S.a)return;S.goals=EX_GOALS.slice();S.focus='comp';S.a=clone(EXAMPLE);S.example=false;seedExample();S.phaseApp=true;S.ob=null;S.profileDone=true;S.acctOpen=false;S.tab='hoy';S.view=null;save();render();pushState();try{RS79.at=0;clRestore79()}catch(e){}}};
+/* ================= v86 · App de alumno en bloques (como la de academia) · de momento solo en /demo/ ================= */
+const ST86_NAV=[
+ [['Tú','You'],[['inicio','LayoutGrid',['Inicio','Home']]]],
+ [['1 · Entrenar hoy','1 · Train today'],[['hoy','Flame',['Sesión de hoy','Today’s session']],['tareas','ClipboardList',['Tareas del profe','Coach tasks']]]],
+ [['2 · Tu plan','2 · Your plan'],[['plan','CalendarDays',['Plan 12 semanas','12-week plan']]]],
+ [['3 · Técnica','3 · Technique'],[['tec','BookOpen',['Temáticas y técnicas','Topics and techniques']]]],
+ [['4 · Progreso','4 · Progress'],[['prog','ChartColumn',['Tu progreso','Your progress']]]],
+ [['Academia y comunidad','Academy and community'],[['acad86','Building2',['Mi academia','My academy']],['com','Users',['Comunidad','Community']]]],
+ [['Cuenta','Account'],[['perfil86','UserRound',['Perfil y ajustes','Profile and settings']]]]];
+const ST86_OWN=['inicio','tareas','acad86','perfil86'];
+function st86Ok(){return !!window.OSS_DEMO&&!!S.phaseApp&&!!S.a}
+function st86Flat(){return ST86_NAV.flatMap(g=>g[1].map(it=>({k:it[0],i:it[1],n:it[2],g:g[0]})))}
+function st86Cur(){return st86Flat().find(x=>x.k===S.tab)||st86Flat()[0]}
+function st86Txt(h){return String(h||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
+function st86Pick(h,re){const m=String(h||'').match(re);return m?st86Txt(m[1]||m[0]):''}
+function st86Nav(cls){const v=S.tab;return `<nav class="${cls}" aria-label="${L('Secciones','Sections')}">${ST86_NAV.map(([g,items])=>`<p class="st86-nh">${esc(LL(g))}</p>${items.map(([k,i,n])=>`<button class="st86-ni${k===v?' on':''}" data-act="tab" data-v="${k}" aria-current="${k===v?'page':'false'}">${ic(i)}<span>${esc(LL(n))}</span></button>`).join('')}`).join('')}</nav>`}
+function st86Pend(){let n=0;try{n+=tkList().filter(t=>!tkDone(t.id)).length}catch(e){}try{n+=tvApply().length}catch(e){}return n}
+function st86Home(){let hoy='',tec='',pro='';try{hoy=hoyTab()}catch(e){}try{tec=tecTab()}catch(e){}try{pro=progTab()}catch(e){}
+ const ses=st86Pick(hoy,/<h2[^>]*>([\s\S]*?)<\/h2>/),fase=st86Pick(hoy,/Semana \d+ · [^<]+/),nv=st86Pick(hoy,/Nv \d+/),xp=st86Pick(hoy,/\d+\/\d+ XP/);
+ const foco=st86Pick(tec.replace(/<h1[\s\S]*?<\/h1>/,''),/<h3[^>]*>([\s\S]*?)<\/h3>/),logros=st86Pick(pro,/Logros · \d+\/\d+/),pend=st86Pend();
+ let acad='';try{const k=myLink();if(k&&k.status==='vinculado')acad=k.name||''}catch(e){}
+ const B=[
+  {k:'hoy',c:'c1',ic:'Flame',n:['Entrenar hoy','Train today'],s:['Tu sesión, la clase de hoy y lo que te pide tu profe','Your session, today’s class and your coach’s asks'],
+   l:[ses&&[L('Hoy','Today'),ses],[L('Tareas pendientes','Pending tasks'),String(pend)]]},
+  {k:'plan',c:'c2',ic:'CalendarDays',n:['Tu plan','Your plan'],s:['12 semanas: fases, semana actual y horario','12 weeks: phases, current week and timetable'],
+   l:[[L('Ahora','Now'),fase||(L('Semana','Week')+' '+curWeek()+'/12')]]},
+  {k:'tec',c:'c3',ic:'BookOpen',n:['Técnica','Technique'],s:['Temáticas, técnicas y validación con tu profe','Topics, techniques and validation with your coach'],
+   l:[foco&&[L('En foco','In focus'),foco],[L('Biblioteca','Library'),(typeof TECH!=='undefined'?TECH.length:'')+' '+L('técnicas','techniques')]]},
+  {k:'prog',c:'c4',ic:'ChartColumn',n:['Progreso','Progress'],s:['Ficha, evolución, árbol de habilidades y logros','Profile card, trends, skill tree and badges'],
+   l:[nv&&[L('Nivel','Level'),nv.replace('Nv ','')+(xp?' · '+xp:'')],logros&&[L('Logros','Badges'),logros.replace(/Logros · /,'')]]}];
+ return `<div class="pad st86-home"><div class="st86-hi"><p class="st86-g">${L('Semana','Week')} ${curWeek()}/12${acad?' · '+esc(acad):''}</p><h2>${L('Hola','Hi')}${(()=>{try{const n=prof().name;return n?', '+esc(String(n).split(' ')[0]):''}catch(e){return ''}})()}</h2>
+${pend?`<button class="st86-nudge" data-act="tab" data-v="tareas">${ic('ClipboardList')}<span>${pend===1?L('Tienes 1 tarea de tu profe','You have 1 task from your coach'):L(`Tienes ${pend} tareas de tu profe`,`You have ${pend} tasks from your coach`)}</span><b>${L('Ver','See')}</b></button>`:''}</div>
+<div class="st86-blks">${B.map((b,i)=>`<button class="st86-b ${b.c}" data-act="tab" data-v="${b.k}"><span class="st86-bn" aria-hidden="true">${i+1}</span><span class="st86-bi">${ic(b.ic)}</span><b class="st86-bt">${esc(LL(b.n))}</b><span class="st86-bs">${esc(LL(b.s))}</span>${b.l.filter(Boolean).map(([a,v])=>`<span class="st86-bl">${esc(a)}: <b>${esc(v)}</b></span>`).join('')}<span class="st86-bo">${L('Abrir','Open')} ›</span></button>`).join('')}</div>
+<div class="st86-more"><button data-act="tab" data-v="acad86">${ic('Building2')}<span>${L('Mi academia','My academy')}</span></button><button data-act="tab" data-v="com">${ic('Users')}<span>${L('Comunidad','Community')}</span></button><button data-act="tab" data-v="perfil86">${ic('UserRound')}<span>${L('Perfil','Profile')}</span></button></div></div>`}
+function st86Empty(icn,t,s,btn){return `<div class="pad"><div class="pr-card st86-empty">${ic(icn)}<h3>${t}</h3><p class="small">${s}</p>${btn||''}</div></div>`}
+function st86Own(){const k=S.tab;
+ if(k==='inicio')return st86Home();
+ if(k==='tareas'){let h='';try{h=tkCard()}catch(e){}return h?`<div class="pad">${h}</div>`:st86Empty('ClipboardList',L('Sin tareas','No tasks'),L('Cuando tu profe te mande algo (un test, una técnica para ver), aparecerá aquí.','When your coach sends you something (a test, a technique to watch), it will show up here.'))}
+ if(k==='acad86'){let h='';try{h=ac85Card()}catch(e){}return h?`<div class="pad">${h}</div>`:st86Empty('Building2',L('Aún no estás en una academia','You are not in an academy yet'),L('Pide el código a tu profe y únete desde tu perfil.','Ask your coach for the code and join from your profile.'),`<button class="cta lx sm" data-act="tab" data-v="perfil86">${L('Ir a mi perfil','Go to my profile')}</button>`)}
+ if(k==='perfil86'){try{return profileView()}catch(e){return ''}}
+ return ''}
+function st86Cut(h,id){const i=h.indexOf(`id="${id}"`);if(i<0)return h;const s=h.lastIndexOf('<section',i),e=h.indexOf('</section>',i);return s<0||e<0?h:h.slice(0,s)+h.slice(e+10)}
+const _vh86=viewHTML;viewHTML=function(){const v=_vh86();if(v)return v;if(st86Ok()&&!S.view&&ST86_OWN.includes(S.tab))return st86Own();return v};
+const _hoy86=hoyTab;hoyTab=function(){let h=_hoy86();if(st86Ok()&&S.tab==='hoy'){h=st86Cut(h,'tk70');h=st86Cut(h,'ac85')}return h};
+let st86Shown=false,st86Init=false;
+const _bar86=barHTML;barHTML=function(){const h=_bar86();if(!st86Ok())return h;st86Shown=true;return h.replace(/<\/header>\s*$/,`${st86Nav('st86-chips')}</header>`)+`<aside class="st86-side"><div class="st86-brand">${osslabLogo(26)}</div>${st86Nav('st86-list')}</aside>`};
+const _tab86=tabbar;tabbar=function(){return st86Ok()?'':_tab86()};
+const _ren86=render;render=function(){if(st86Ok()&&!st86Init){st86Init=true;if(!S.view)S.tab='inicio'}st86Shown=false;const r=_ren86.apply(this,arguments);
+ try{document.body.classList.toggle('st86',st86Shown);if(st86Shown&&!S.view){const sc=document.querySelector('#app .scr'),c=st86Cur();if(sc&&['tareas','acad86','com'].includes(c.k)&&!sc.querySelector('.st86-h'))sc.insertAdjacentHTML('afterbegin',`<div class="st86-h"><p class="st86-g">${esc(LL(c.g))}</p><h2>${esc(LL(c.n))}</h2></div>`);
+  const on=document.querySelector('.st86-chips .st86-ni.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})}}catch(e){}
+ return r};
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 }
@@ -14473,6 +14524,69 @@ html.tflow-full body{overflow:hidden}
 .x4ld.me{border-color:var(--ink)}
 .x4ldn{font-weight:600;font-size:14px}.x4lda{display:flex;align-items:center;gap:8px}.x4ldw{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.x4ldn{flex:1}.x4ldw small{display:flex;align-items:center;gap:6px;font-size:12px}
 .pav.sm{width:30px;height:30px;font-size:12px}
+</style>
+<style id="v86css">
+/* v86 · alumno en bloques (demo) */
+body.st86 #app{padding-bottom:24px}
+body.st86 .bar{flex-wrap:wrap;row-gap:8px}
+.st86-chips{flex-basis:100%;display:flex;flex-wrap:nowrap!important;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(5vw,18px));padding:0 max(5vw,18px) 2px}
+.st86-chips::-webkit-scrollbar{display:none}
+.st86-chips .st86-nh{display:none}
+.st86-ni{display:flex;align-items:center;gap:8px;flex:none;min-height:38px;padding:0 12px;border-radius:12px;border:0;background:rgb(255 255 255 / .05);color:var(--ink);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.st86-ni .lic{width:17px;height:17px;opacity:.85}
+.st86-ni.on{background:rgb(79 209 224 / .14);box-shadow:inset 0 0 0 1px rgb(79 209 224 / .55);color:rgb(223 236 236)}
+.st86-side{display:none}
+.st86-h{padding:16px max(5vw,18px) 0}
+.st86-h h2{margin:2px 0 0;font:800 24px Outfit,Inter,sans-serif;display:flex;align-items:center;gap:10px}
+.st86-h h2::before{content:"";width:4px;height:22px;border-radius:2px;background:rgb(79 209 224)}
+.st86-g{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.st86-hi h2{margin:4px 0 12px;font:800 30px Outfit,Inter,sans-serif}
+.st86-nudge{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:14px;border:0;background:rgb(255 140 60 / .14);box-shadow:inset 0 0 0 1px rgb(255 140 60 / .5);color:var(--ink);font:600 14.5px Inter,sans-serif;text-align:left;cursor:pointer;margin-bottom:14px}
+.st86-nudge b{margin-left:auto;color:rgb(255 170 110)}
+.st86-blks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st86-b{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:190px;padding:14px;border:0;border-radius:18px;color:rgb(240 246 246);text-align:left;cursor:pointer;font:inherit}
+.st86-b.c1{background:linear-gradient(160deg,rgb(14 63 84),rgb(6 20 28))}
+.st86-b.c2{background:linear-gradient(160deg,rgb(94 41 17),rgb(30 13 6))}
+.st86-b.c3{background:linear-gradient(160deg,rgb(35 88 65),rgb(10 28 20))}
+.st86-b.c4{background:linear-gradient(160deg,rgb(118 97 47),rgb(36 29 13))}
+.st86-bn{position:absolute;right:10px;top:0;font:800 64px/1 Outfit,sans-serif;opacity:.16}
+.st86-bi{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgb(255 255 255 / .14);margin-bottom:4px}
+.st86-bi .lic{width:20px;height:20px}
+.st86-bt{font:700 19px Outfit,Inter,sans-serif}
+.st86-bs{font-size:12.5px;opacity:.75;line-height:1.35;margin-bottom:4px}
+.st86-bl{font-size:13px;line-height:1.35}
+.st86-bo{margin-top:auto;padding-top:6px;font-weight:700;font-size:13.5px}
+.st86-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.st86-more button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:68px;justify-content:center;border:0;border-radius:14px;background:rgb(14 41 54);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.st86-empty{text-align:center;display:grid;justify-items:center;gap:6px;padding:24px}
+.st86-empty>.lic{width:30px;height:30px;opacity:.7}
+@media (min-width:900px){
+ body.st86 #app{max-width:1040px;padding-left:248px}
+ html body.st86 #app .st86-chips{display:none}
+ .st86-side{display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:248px;padding:18px 12px;background:rgb(6 16 24);border-right:1px solid var(--line)}
+ .st86-side>*{position:sticky}
+ .st86-brand{top:18px;padding:0 6px 14px}
+ .st86-list{top:70px;display:flex;flex-direction:column;gap:2px}
+ .st86-list .st86-nh{margin:14px 8px 4px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.55}
+ .st86-list .st86-ni{width:100%;background:none;font-size:14px}
+ .st86-list .st86-ni:hover{background:rgb(255 255 255 / .05)}
+ .st86-list .st86-ni.on{background:rgb(79 209 224 / .14)}
+ body.st86 .scr{max-width:720px}
+ .st86-blks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html body.st86 #app .st86-ni{background:rgb(255 255 255 / .06)!important;background-image:none!important;box-shadow:none!important;color:rgb(223 236 236)!important;border:0!important}
+html body.st86 #app .st86-ni.on{background:rgb(79 209 224 / .16)!important;box-shadow:inset 0 0 0 1px rgb(79 209 224 / .6)!important}
+html body.st86 #app .st86-b,html body.st86 #app .st86-more button{background-image:none;box-shadow:none}
+html body.st86 #app .st86-b.c1{background:linear-gradient(160deg,rgb(14 63 84),rgb(6 20 28))!important}
+html body.st86 #app .st86-b.c2{background:linear-gradient(160deg,rgb(94 41 17),rgb(30 13 6))!important}
+html body.st86 #app .st86-b.c3{background:linear-gradient(160deg,rgb(35 88 65),rgb(10 28 20))!important}
+html body.st86 #app .st86-b.c4{background:linear-gradient(160deg,rgb(118 97 47),rgb(36 29 13))!important}
+html body.st86 #app .st86-b *{color:rgb(240 246 246)!important}
+html body.st86 #app .st86-more button{background:rgb(14 41 54)!important;color:rgb(223 236 236)!important}
+html body.st86 #app .st86-nudge{background:rgb(255 140 60 / .14)!important;color:rgb(240 246 246)!important}
+@media (min-width:900px){html body.st86 #app .st86-list .st86-ni{background:none!important}html body.st86 #app .st86-list .st86-ni.on{background:rgb(79 209 224 / .16)!important}body.st86 .bar .wm{display:none}}
+html body.st86 #app .st86-ni,html body.st86 #app .st86-ni *,html body.st86 #app .st86-nudge,html body.st86 #app .st86-nudge *,html body.st86 #app .st86-more button,html body.st86 #app .st86-more button *{color:rgb(223 236 236)!important;-webkit-text-fill-color:rgb(223 236 236)!important;text-shadow:none!important}
+html body.st86 #app .st86-nudge b{color:rgb(255 170 110)!important;-webkit-text-fill-color:rgb(255 170 110)!important}
 </style>
 <style id="noir-fix">
 html body [aria-pressed="true"]:not(.tabbar *):not(.belt):not(.lang button):not(.wkd),html body #app [aria-pressed="true"]:not(.tabbar *):not(.belt):not(.lang button):not(.wkd){background:#F5F6F7!important;color:#0A0B0D!important;border-color:#F5F6F7!important;font-weight:600!important}
