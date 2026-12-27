@@ -13566,57 +13566,83 @@ window.OSSX={seed:()=>scSeed(),memberData:(d,m)=>clMemberData(d,m),pub:d=>sc85Pu
  autoLogin:(email,pw)=>{if(!window.OSS_DEMO||uid())return;const el=document.getElementById('in67');if(el)el.remove();const b=document.querySelector('[data-act=acct-open][data-v=login]');if(b)b.click();else act26({dataset:{act:'acct-open',v:'login'}},'acct-open','login');ACC.mode='login';ACC.err='';ACC.email=email;render();
   setTimeout(()=>{const e=document.getElementById('acc-email');if(e)e.value=email;const p=document.getElementById('acc-pw');if(p)p.value=pw;act26(null,'acc-pw')},150)},
  demoStudent:()=>{if(!window.OSS_DEMO||!uid()||S.a)return;S.goals=EX_GOALS.slice();S.focus='comp';S.a=clone(EXAMPLE);S.example=false;seedExample();S.phaseApp=true;S.ob=null;S.profileDone=true;S.acctOpen=false;S.tab='hoy';S.view=null;save();render();pushState();try{RS79.at=0;clRestore79()}catch(e){}}};
-/* ================= v86 · App de alumno en bloques (como la de academia) · de momento solo en /demo/ ================= */
-const ST86_NAV=[
- [['Tú','You'],[['inicio','LayoutGrid',['Inicio','Home']]]],
- [['1 · Entrenar hoy','1 · Train today'],[['hoy','Flame',['Sesión de hoy','Today’s session']],['tareas','ClipboardList',['Tareas del profe','Coach tasks']]]],
- [['2 · Tu plan','2 · Your plan'],[['plan','CalendarDays',['Plan 12 semanas','12-week plan']]]],
- [['3 · Técnica','3 · Technique'],[['tec','BookOpen',['Temáticas y técnicas','Topics and techniques']]]],
- [['4 · Progreso','4 · Progress'],[['prog','ChartColumn',['Tu progreso','Your progress']]]],
- [['Academia y comunidad','Academy and community'],[['acad86','Building2',['Mi academia','My academy']],['com','Users',['Comunidad','Community']]]],
- [['Cuenta','Account'],[['perfil86','UserRound',['Perfil y ajustes','Profile and settings']]]]];
-const ST86_OWN=['inicio','tareas','acad86','perfil86'];
-function st86Ok(){return !!window.OSS_DEMO&&!!S.phaseApp&&!!S.a}
-function st86Flat(){return ST86_NAV.flatMap(g=>g[1].map(it=>({k:it[0],i:it[1],n:it[2],g:g[0]})))}
-function st86Cur(){return st86Flat().find(x=>x.k===S.tab)||st86Flat()[0]}
-function st86Txt(h){return String(h||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
-function st86Pick(h,re){const m=String(h||'').match(re);return m?st86Txt(m[1]||m[0]):''}
-function st86Nav(cls){const v=S.tab;return `<nav class="${cls}" aria-label="${L('Secciones','Sections')}">${ST86_NAV.map(([g,items])=>`<p class="st86-nh">${esc(LL(g))}</p>${items.map(([k,i,n])=>`<button class="st86-ni${k===v?' on':''}" data-act="tab" data-v="${k}" aria-current="${k===v?'page':'false'}">${ic(i)}<span>${esc(LL(n))}</span></button>`).join('')}`).join('')}</nav>`}
-function st86Pend(){let n=0;try{n+=tkList().filter(t=>!tkDone(t.id)).length}catch(e){}try{n+=tvApply().length}catch(e){}return n}
-function st86Home(){let hoy='',tec='',pro='';try{hoy=hoyTab()}catch(e){}try{tec=tecTab()}catch(e){}try{pro=progTab()}catch(e){}
- const ses=st86Pick(hoy,/<h2[^>]*>([\s\S]*?)<\/h2>/),fase=st86Pick(hoy,/Semana \d+ · [^<]+/),nv=st86Pick(hoy,/Nv \d+/),xp=st86Pick(hoy,/\d+\/\d+ XP/);
- const foco=st86Pick(tec.replace(/<h1[\s\S]*?<\/h1>/,''),/<h3[^>]*>([\s\S]*?)<\/h3>/),logros=st86Pick(pro,/Logros · \d+\/\d+/),pend=st86Pend();
- let acad='';try{const k=myLink();if(k&&k.status==='vinculado')acad=k.name||''}catch(e){}
- const B=[
-  {k:'hoy',c:'c1',ic:'Flame',n:['Entrenar hoy','Train today'],s:['Tu sesión, la clase de hoy y lo que te pide tu profe','Your session, today’s class and your coach’s asks'],
-   l:[ses&&[L('Hoy','Today'),ses],[L('Tareas pendientes','Pending tasks'),String(pend)]]},
-  {k:'plan',c:'c2',ic:'CalendarDays',n:['Tu plan','Your plan'],s:['12 semanas: fases, semana actual y horario','12 weeks: phases, current week and timetable'],
-   l:[[L('Ahora','Now'),fase||(L('Semana','Week')+' '+curWeek()+'/12')]]},
-  {k:'tec',c:'c3',ic:'BookOpen',n:['Técnica','Technique'],s:['Temáticas, técnicas y validación con tu profe','Topics, techniques and validation with your coach'],
-   l:[foco&&[L('En foco','In focus'),foco],[L('Biblioteca','Library'),(typeof TECH!=='undefined'?TECH.length:'')+' '+L('técnicas','techniques')]]},
-  {k:'prog',c:'c4',ic:'ChartColumn',n:['Progreso','Progress'],s:['Ficha, evolución, árbol de habilidades y logros','Profile card, trends, skill tree and badges'],
-   l:[nv&&[L('Nivel','Level'),nv.replace('Nv ','')+(xp?' · '+xp:'')],logros&&[L('Logros','Badges'),logros.replace(/Logros · /,'')]]}];
- return `<div class="pad st86-home"><div class="st86-hi"><p class="st86-g">${L('Semana','Week')} ${curWeek()}/12${acad?' · '+esc(acad):''}</p><h2>${L('Hola','Hi')}${(()=>{try{const n=prof().name;return n?', '+esc(String(n).split(' ')[0]):''}catch(e){return ''}})()}</h2>
-${pend?`<button class="st86-nudge" data-act="tab" data-v="tareas">${ic('ClipboardList')}<span>${pend===1?L('Tienes 1 tarea de tu profe','You have 1 task from your coach'):L(`Tienes ${pend} tareas de tu profe`,`You have ${pend} tasks from your coach`)}</span><b>${L('Ver','See')}</b></button>`:''}</div>
-<div class="st86-blks">${B.map((b,i)=>`<button class="st86-b ${b.c}" data-act="tab" data-v="${b.k}"><span class="st86-bn" aria-hidden="true">${i+1}</span><span class="st86-bi">${ic(b.ic)}</span><b class="st86-bt">${esc(LL(b.n))}</b><span class="st86-bs">${esc(LL(b.s))}</span>${b.l.filter(Boolean).map(([a,v])=>`<span class="st86-bl">${esc(a)}: <b>${esc(v)}</b></span>`).join('')}<span class="st86-bo">${L('Abrir','Open')} ›</span></button>`).join('')}</div>
-<div class="st86-more"><button data-act="tab" data-v="acad86">${ic('Building2')}<span>${L('Mi academia','My academy')}</span></button><button data-act="tab" data-v="com">${ic('Users')}<span>${L('Comunidad','Community')}</span></button><button data-act="tab" data-v="perfil86">${ic('UserRound')}<span>${L('Perfil','Profile')}</span></button></div></div>`}
-function st86Empty(icn,t,s,btn){return `<div class="pad"><div class="pr-card st86-empty">${ic(icn)}<h3>${t}</h3><p class="small">${s}</p>${btn||''}</div></div>`}
-function st86Own(){const k=S.tab;
- if(k==='inicio')return st86Home();
- if(k==='tareas'){let h='';try{h=tkCard()}catch(e){}return h?`<div class="pad">${h}</div>`:st86Empty('ClipboardList',L('Sin tareas','No tasks'),L('Cuando tu profe te mande algo (un test, una técnica para ver), aparecerá aquí.','When your coach sends you something (a test, a technique to watch), it will show up here.'))}
- if(k==='acad86'){let h='';try{h=ac85Card()}catch(e){}return h?`<div class="pad">${h}</div>`:st86Empty('Building2',L('Aún no estás en una academia','You are not in an academy yet'),L('Pide el código a tu profe y únete desde tu perfil.','Ask your coach for the code and join from your profile.'),`<button class="cta lx sm" data-act="tab" data-v="perfil86">${L('Ir a mi perfil','Go to my profile')}</button>`)}
- if(k==='perfil86'){try{return profileView()}catch(e){return ''}}
- return ''}
-function st86Cut(h,id){const i=h.indexOf(`id="${id}"`);if(i<0)return h;const s=h.lastIndexOf('<section',i),e=h.indexOf('</section>',i);return s<0||e<0?h:h.slice(0,s)+h.slice(e+10)}
-const _vh86=viewHTML;viewHTML=function(){const v=_vh86();if(v)return v;if(st86Ok()&&!S.view&&ST86_OWN.includes(S.tab))return st86Own();return v};
-const _hoy86=hoyTab;hoyTab=function(){let h=_hoy86();if(st86Ok()&&S.tab==='hoy'){h=st86Cut(h,'tk70');h=st86Cut(h,'ac85')}return h};
-let st86Shown=false,st86Init=false;
-const _bar86=barHTML;barHTML=function(){const h=_bar86();if(!st86Ok())return h;st86Shown=true;return h.replace(/<\/header>\s*$/,`${st86Nav('st86-chips')}</header>`)+`<aside class="st86-side"><div class="st86-brand">${osslabLogo(26)}</div>${st86Nav('st86-list')}</aside>`};
-const _tab86=tabbar;tabbar=function(){return st86Ok()?'':_tab86()};
-const _ren86=render;render=function(){if(st86Ok()&&!st86Init){st86Init=true;if(!S.view)S.tab='inicio'}st86Shown=false;const r=_ren86.apply(this,arguments);
- try{document.body.classList.toggle('st86',st86Shown);if(st86Shown&&!S.view){const sc=document.querySelector('#app .scr'),c=st86Cur();if(sc&&['tareas','acad86','com'].includes(c.k)&&!sc.querySelector('.st86-h'))sc.insertAdjacentHTML('afterbegin',`<div class="st86-h"><p class="st86-g">${esc(LL(c.g))}</p><h2>${esc(LL(c.n))}</h2></div>`);
-  const on=document.querySelector('.st86-chips .st86-ni.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})}}catch(e){}
- return r};
+/* ================= v87 · App de alumno simplificada: la técnica vista en clase es el centro · de momento solo en /demo/ =================
+   4 destinos: Hoy · Técnicas · Academia · Yo. Sin popups al abrir, sin karma, sin reto de clips, sin Pro-Lab en la barra. */
+const ST87_NAV=[['hoy87','House',['Hoy','Today']],['tecn','BookOpen',['Técnicas','Techniques']],['acad87','Building2',['Academia','Academy']],['yo87','UserRound',['Yo','Me']]];
+const ST87_OWN=['hoy87','tecn','acad87','yo87','perfil87'];
+const ST87_OF={hoy87:'hoy87',tecn:'tecn',tec:'tecn',acad87:'acad87',yo87:'yo87',plan:'yo87',hoy:'yo87',perfil87:'yo87',prog:'yo87'};
+function st87Ok(){return !!window.OSS_DEMO&&!!S.phaseApp&&!!S.a}
+function st87Acad(){try{const k=myLink();return k&&k.status==='vinculado'&&k.mid&&linkAcad()?{k,d:linkAcad()}:null}catch(e){return null}}
+/* Historial de técnicas: cada clase a la que fuiste (asistencia validada por tu profe) con lo que se enseñó */
+function st87Hist(){const A=st87Acad();if(!A)return [];const {k,d}=A,mid=k.mid,m=(d.members||[]).find(x=>x.id===mid)||{},tw=m.tw||{},out=[],hoy=iso(today());
+ Object.keys(d.log||{}).forEach(key=>{const l=d.log[key]||{};if(!(l.att||[]).includes(mid))return;const ds=key.slice(0,10);if(ds>hoy)return;
+  const c=(d.classes||[]).find(x=>x.id===key.split('|')[1])||{};let ts=tw[key]?[tw[key]]:(l.taught||[]).slice();
+  if(!ts.length){const t1=d.wkTech&&d.wkTech[monK(fromIso(ds))];if(t1)ts=[t1]}
+  ts=ts.filter(id=>techById(id));out.push({key,ds,c,ts})});
+ return out.sort((a,b)=>a.key<b.key?1:-1)}
+function st87Seen(){const n={};st87Hist().forEach(h=>h.ts.forEach(id=>{n[id]=(n[id]||0)+1}));return n}
+const ST87_STC={new:'s0',vis:'s1',prac:'s2',dom:'s3'};
+function st87Chip(id){const st=tState(id);return `<span class="st87-st ${ST87_STC[st]||'s0'}">${esc(T(TST_L[st]||TST_L.new))}</span>`}
+function st87Date(ds){const x=fromIso(ds);return `${scDN()[(x.getDay()+6)%7]} ${x.getDate()} ${scMN()[x.getMonth()].slice(0,3).toLowerCase()}`}
+function st87TRow(id,extra){const t=techById(id);if(!t)return '';const pend=(()=>{try{return tvApply().find(p=>p.id===id)}catch(e){return null}})();
+ return `<li class="st87-tr"><button class="st87-tb" data-act="tec-open" data-v="${esc(id)}"><b>${esc(T(t.n))}</b>${extra?`<small>${extra}</small>`:''}</button>${st87Chip(id)}${pend?`<button class="st87-test" data-act="tq-start" data-v="${esc(id)}">${ic('Brain')}${L('Test','Test')}</button>`:''}</li>`}
+function st87Head(t,sub){return `<div class="st87-h"><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div>`}
+function st87Counts(){const ids=new Set(Object.keys(S.tvista||{}).concat(Object.keys(S.tprac||{}),Object.keys(S.mastered||{})));let v=0,p=0,dm=0;ids.forEach(id=>{const s=tState(id);if(s==='vis')v++;else if(s==='prac')p++;else if(s==='dom')dm++});return {v,p,d:dm}}
+function st87Stats(){const c=st87Counts();return `<div class="st87-k"><div><b>${c.v}</b><span>${L('Vistas','Seen')}</span></div><div><b>${c.p}</b><span>${L('Practicando','Practising')}</span></div><div><b>${c.d}</b><span>${L('Dominadas','Mastered')}</span></div></div>`}
+/* ---------- Hoy ---------- */
+function st87Hoy(){const A=st87Acad(),H=st87Hist(),last=H[0];let tk='';try{tk=tkCard()}catch(e){}
+ let strk='';try{strk=streakTxt()}catch(e){}
+ let nm='';try{nm=String(prof().name||'').split(' ')[0]}catch(e){}
+ let next='';if(A){try{const s=sessFor(A.d,iso(today()),A.k.mid);if(s&&s.c&&s.c.time){next=`<div class="st87-c st87-today">${ic('CalendarDays')}<div><b>${L('Hoy','Today')}: ${esc(s.c.name||'')} · ${esc(s.c.time)}</b><small>${L('Cuando tu profe pase lista, lo que se enseñe aparecerá en tu historial.','When your coach takes attendance, what is taught will appear in your history.')}</small></div></div>`}}catch(e){}}
+ const lastC=last?`<section class="st87-c"><p class="st87-l">${L('Tu última clase','Your last class')}</p><h3>${esc(st87Date(last.ds))} · ${esc(last.c.name||'')}${last.c.time?' '+esc(last.c.time):''}</h3>${last.ts.length?`<ul class="st87-tl">${last.ts.map(id=>st87TRow(id)).join('')}</ul>`:`<p class="small">${L('Tu profe no marcó qué técnica se enseñó.','Your coach did not mark the technique taught.')}</p>`}<button class="link" data-act="tab" data-v="tecn">${L('Ver todo tu historial','See your whole history')} ›</button></section>`:'';
+ const solo=!A?(()=>{const ids=Object.keys(S.tprac||{}).concat(Object.keys(S.tvista||{})).filter(id=>techById(id)&&tState(id)!=='dom').slice(0,4);
+  return `<section class="st87-c"><p class="st87-l">${L('Tus técnicas en foco','Your focus techniques')}</p>${ids.length?`<ul class="st87-tl">${ids.map(id=>st87TRow(id)).join('')}</ul>`:`<p class="small">${L('Elige las técnicas que estás trabajando y sigue aquí su avance.','Pick the techniques you are working on and track them here.')}</p>`}<button class="cta lx sm" data-act="tab" data-v="tec">${L('Elegir técnicas','Pick techniques')}</button></section>`})():'';
+ return `<div class="pad st87">${st87Head(`${L('Hola','Hi')}${nm?', '+esc(nm):''}`,strk)}${next}${lastC}${solo}${tk?`<div class="st87-tk">${tk}</div>`:''}</div>`}
+/* ---------- Técnicas ---------- */
+function st87Seg(cur){const it=[['hist',L('Historial','History')],['est',L('Por estado','By status')],['tem',L('Temáticas','Topics')]];
+ return `<div class="st87-seg" role="tablist">${it.map(([k,n])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-act="st87-seg" data-v="${k}">${n}</button>`).join('')}</div>`}
+function st87Tec(){const A=st87Acad(),seg=S.st87seg||(A?'hist':'est');let body='';
+ if(seg==='hist'){const H=st87Hist();if(!A)body=`<p class="small st87-e">${L('El historial se llena solo cuando estás en una academia: cada clase a la que vas, con la técnica que se enseñó.','Your history fills itself when you are in an academy: every class you attend, with the technique taught.')}</p>`;
+  else if(!H.length)body=`<p class="small st87-e">${L('Aún no hay clases validadas. Cuando tu profe pase lista, aparecerán aquí.','No validated classes yet. When your coach takes attendance, they will show here.')}</p>`;
+  else{const seen=st87Seen(),W=[],by={};H.forEach(h=>{const wk=monK(fromIso(h.ds));if(!by[wk]){by[wk]={wk,cl:[],ts:[]};W.push(by[wk])}by[wk].cl.push(h);h.ts.forEach(id=>{if(!by[wk].ts.includes(id))by[wk].ts.push(id)})});
+   let mo='';body=W.map(w=>{const x=fromIso(w.cl[w.cl.length-1].ds),mk=scMN()[x.getMonth()]+' '+x.getFullYear();const head=mk!==mo?`<p class="st87-mo">${esc(mk)}</p>`:'';mo=mk;const n=w.cl.length;
+    return head+`<div class="st87-hd"><p class="st87-dt">${L('Semana del','Week of')} ${esc(st87Date(w.cl[w.cl.length-1].ds))} · ${n} ${L(n===1?'clase':'clases',n===1?'class':'classes')}</p>${w.ts.length?`<ul class="st87-tl">${w.ts.map(id=>st87TRow(id,`${L('Vista','Seen')} ${seen[id]||1} ${L((seen[id]||1)===1?'vez':'veces',(seen[id]||1)===1?'time':'times')} ${L('en total','in total')}`)).join('')}</ul>`:`<p class="small">${L('Sin técnica marcada','No technique marked')}</p>`}<p class="st87-cls">${w.cl.slice().reverse().map(h=>esc(st87Date(h.ds))+(h.c.name?' '+esc(h.c.name):'')+(h.c.time?' '+esc(h.c.time):'')).join(' · ')}</p></div>`}).join('')}}
+ else{const g={prac:[],vis:[],dom:[]};new Set(Object.keys(S.tvista||{}).concat(Object.keys(S.tprac||{}),Object.keys(S.mastered||{}))).forEach(id=>{const s=tState(id);if(g[s]&&techById(id))g[s].push(id)});
+  const blk=(k,t,sub)=>`<p class="st87-mo">${t} · ${g[k].length}</p>${g[k].length?`<ul class="st87-tl">${g[k].map(id=>st87TRow(id)).join('')}</ul>`:`<p class="small st87-e">${sub}</p>`}`;
+  body=blk('prac',L('Practicando','Practising'),L('Ninguna todavía.','None yet.'))+blk('vis',L('Vistas','Seen'),L('Ninguna todavía.','None yet.'))+blk('dom',L('Dominadas','Mastered'),L('La primera llegará pronto.','The first one is coming.'))}
+ return `<div class="pad st87">${st87Head(L('Técnicas','Techniques'),A?L('Lo que has visto en tu academia, clase a clase','What you have seen at your academy, class by class'):L('Las técnicas que eliges trabajar','The techniques you choose to work on'))}${st87Stats()}${st87Seg(seg)}${body}</div>`}
+/* ---------- Academia ---------- */
+function st87AcadV(){const A=st87Acad();if(!A)return `<div class="pad st87">${st87Head(L('Academia','Academy'))}<div class="st87-c"><p>${L('Aún no estás en una academia. Pide el código a tu profe y únete desde tu perfil.','You are not in an academy yet. Ask your coach for the code and join from your profile.')}</p><button class="cta lx sm" data-act="tab" data-v="perfil87">${L('Ir a mi perfil','Go to my profile')}</button></div></div>`;
+ let card='';try{card=ac85Card()}catch(e){}const d=A.d,dn=scDN();const cl=(d.classes||[]).slice().sort((a,b)=>a.dow-b.dow||String(a.time).localeCompare(String(b.time)));
+ const sched=cl.length?`<section class="st87-c"><p class="st87-l">${L('Horario','Timetable')}</p><ul class="st87-sch">${cl.map(c=>`<li><b>${esc(dn[(c.dow+6)%7]||'')}</b><span>${esc(c.time||'')}</span><span>${esc(c.name||'')}</span></li>`).join('')}</ul></section>`:'';
+ return `<div class="pad st87">${st87Head(esc(A.k.name||L('Tu academia','Your academy')))}${card}${sched}</div>`}
+/* ---------- Yo ---------- */
+function st87Yo(){let nm='';try{nm=prof().name||''}catch(e){}const H=st87Hist(),mk=iso(today()).slice(0,7),mes=H.filter(h=>h.ds.slice(0,7)===mk).length;let run=0;try{run=strCalc().run}catch(e){try{run=streak()}catch(e2){}}
+ const c=st87Counts(),li=(v,i,t,s)=>`<button class="st87-li" data-act="tab" data-v="${v}">${ic(i)}<span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><i>›</i></button>`;
+ return `<div class="pad st87">${st87Head(esc(nm||L('Tu perfil','Your profile')),S.a&&S.a.belt?L('Cinturón ','Belt ')+esc(String(S.a.belt)):'')}
+<div class="st87-k"><div><b>${mes}</b><span>${L('Clases este mes','Classes this month')}</span></div><div><b>${run}</b><span>${L('Semanas de racha','Week streak')}</span></div><div><b>${c.d}</b><span>${L('Dominadas','Mastered')}</span></div></div>
+<div class="st87-ls">${li('hoy','Dumbbell',L('Entrenamiento físico de hoy','Today’s physical training'),L('Tu sesión de fuerza y movilidad','Your strength and mobility session'))}${li('plan','CalendarDays',L('Plan físico de 12 semanas','12-week physical plan'),L('Fases y semanas','Phases and weeks'))}${li('perfil87','Settings',L('Perfil y ajustes','Profile and settings'),L('Datos, academia, privacidad','Details, academy, privacy'))}</div></div>`}
+function st87Own(){const k=S.tab;if(k==='hoy87')return st87Hoy();if(k==='tecn')return st87Tec();if(k==='acad87')return st87AcadV();if(k==='yo87')return st87Yo();if(k==='perfil87'){try{return profileView()}catch(e){return ''}}return ''}
+/* Paso 1 · fuera ruido: ni popups al abrir, ni karma, ni Tatami IQ, ni Pro-Lab en la barra */
+const _vh87=viewHTML;viewHTML=function(){const v=_vh87();if(v)return v;if(st87Ok()&&!S.view&&ST87_OWN.includes(S.tab))return st87Own();return v};
+const _qz87=qzPop;qzPop=function(){return st87Ok()?'':_qz87.apply(this,arguments)};
+const _lv87=lvlUpHTML;lvlUpHTML=function(){return st87Ok()?'':_lv87.apply(this,arguments)};
+const _in87=instHTML;instHTML=function(){return st87Ok()?'':_in87.apply(this,arguments)};
+const _fl87=flHTML;flHTML=function(){return st87Ok()?'':_fl87.apply(this,arguments)};
+const _sk87=skHTML;skHTML=function(){return st87Ok()?'':_sk87.apply(this,arguments)};
+const _fb87=fbHTML;fbHTML=function(){return st87Ok()?'':_fb87.apply(this,arguments)};
+const _hoy87=hoyTab;hoyTab=function(){let h=_hoy87();if(st87Ok()){for(const id of ['tk70','ac85']){const i=h.indexOf(`id="${id}"`);if(i<0)continue;const s0=h.lastIndexOf('<section',i),e=h.indexOf('</section>',i);if(s0>=0&&e>=0)h=h.slice(0,s0)+h.slice(e+10)}}return h};
+const _bar87=barHTML;barHTML=function(){let h=_bar87();if(!st87Ok())return h;
+ h=h.replace(/<span class="wbadge">[\s\S]*?<\/span>/,'').replace(/<button[^>]*class="(kbadge|qziq|placcess)[^"]*"[^>]*>[\s\S]*?<\/button>/g,'');
+ const cur=ST87_OF[S.tab]||'hoy87';return h+`<aside class="st87-side"><div class="st87-brand">${osslabLogo(26)}</div>${ST87_NAV.map(([k,i,n])=>`<button class="st87-ni${k===cur?' on':''}" data-act="tab" data-v="${k}" aria-current="${k===cur?'page':'false'}">${ic(i)}<span>${esc(LL(n))}</span></button>`).join('')}</aside>`};
+const _tab87=tabbar;tabbar=function(){if(!st87Ok())return _tab87();const cur=ST87_OF[S.tab]||'hoy87';
+ return `<nav class="tabbar st87-bar" aria-label="${L('Navegación','Navigation')}">${ST87_NAV.map(([k,i,n])=>`<button data-act="tab" data-v="${k}" aria-current="${k===cur?'page':'false'}"><span class="ic">${ic(i)}${k===cur?led('on'):''}</span>${esc(LL(n))}</button>`).join('')}</nav>`};
+let st87Init=false;
+const _ren87=render;render=function(){if(st87Ok()&&!st87Init){st87Init=true;if(!S.view)S.tab='hoy87'}
+ if(st87Ok()&&!ST87_OF[S.tab]&&!S.view)S.tab='hoy87';
+ const r=_ren87.apply(this,arguments);try{document.body.classList.toggle('st87',st87Ok())}catch(e){}return r};
+const _act87=act26;act26=function(e,a,v){if(a==='st87-seg'){if(v==='tem'){S.tab='tec';S.tecOpen=null}else{S.st87seg=v;S.tab='tecn'}save();render();window.scrollTo(0,0);return true}
+ if(a==='tab'&&st87Ok()&&v==='tec'&&S.tab!=='tec')S.tecOpen=null;return _act87.apply(this,arguments)};
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 }
@@ -14494,68 +14520,72 @@ html.tflow-full body{overflow:hidden}
 .x4ldn{font-weight:600;font-size:14px}.x4lda{display:flex;align-items:center;gap:8px}.x4ldw{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.x4ldn{flex:1}.x4ldw small{display:flex;align-items:center;gap:6px;font-size:12px}
 .pav.sm{width:30px;height:30px;font-size:12px}
 </style>
-<style id="v86css">
-/* v86 · alumno en bloques (demo) */
-body.st86 #app{padding-bottom:24px}
-body.st86 .bar{flex-wrap:wrap;row-gap:8px}
-.st86-chips{flex-basis:100%;display:flex;flex-wrap:nowrap!important;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(5vw,18px));padding:0 max(5vw,18px) 2px}
-.st86-chips::-webkit-scrollbar{display:none}
-.st86-chips .st86-nh{display:none}
-.st86-ni{display:flex;align-items:center;gap:8px;flex:none;min-height:38px;padding:0 12px;border-radius:12px;border:0;background:rgb(255 255 255 / .05);color:var(--ink);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.st86-ni .lic{width:17px;height:17px;opacity:.85}
-.st86-ni.on{background:rgb(79 209 224 / .14);box-shadow:inset 0 0 0 1px rgb(79 209 224 / .55);color:rgb(223 236 236)}
-.st86-side{display:none}
-.st86-h{padding:16px max(5vw,18px) 0}
-.st86-h h2{margin:2px 0 0;font:800 24px Outfit,Inter,sans-serif;display:flex;align-items:center;gap:10px}
-.st86-h h2::before{content:"";width:4px;height:22px;border-radius:2px;background:rgb(79 209 224)}
-.st86-g{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
-.st86-hi h2{margin:4px 0 12px;font:800 30px Outfit,Inter,sans-serif}
-.st86-nudge{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:14px;border:0;background:rgb(255 140 60 / .14);box-shadow:inset 0 0 0 1px rgb(255 140 60 / .5);color:var(--ink);font:600 14.5px Inter,sans-serif;text-align:left;cursor:pointer;margin-bottom:14px}
-.st86-nudge b{margin-left:auto;color:rgb(255 170 110)}
-.st86-blks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.st86-b{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:190px;padding:14px;border:0;border-radius:18px;color:rgb(240 246 246);text-align:left;cursor:pointer;font:inherit}
-.st86-b.c1{background:linear-gradient(160deg,rgb(14 63 84),rgb(6 20 28))}
-.st86-b.c2{background:linear-gradient(160deg,rgb(94 41 17),rgb(30 13 6))}
-.st86-b.c3{background:linear-gradient(160deg,rgb(35 88 65),rgb(10 28 20))}
-.st86-b.c4{background:linear-gradient(160deg,rgb(118 97 47),rgb(36 29 13))}
-.st86-bn{position:absolute;right:10px;top:0;font:800 64px/1 Outfit,sans-serif;opacity:.16}
-.st86-bi{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgb(255 255 255 / .14);margin-bottom:4px}
-.st86-bi .lic{width:20px;height:20px}
-.st86-bt{font:700 19px Outfit,Inter,sans-serif}
-.st86-bs{font-size:12.5px;opacity:.75;line-height:1.35;margin-bottom:4px}
-.st86-bl{font-size:13px;line-height:1.35}
-.st86-bo{margin-top:auto;padding-top:6px;font-weight:700;font-size:13.5px}
-.st86-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.st86-more button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:68px;justify-content:center;border:0;border-radius:14px;background:rgb(14 41 54);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
-.st86-empty{text-align:center;display:grid;justify-items:center;gap:6px;padding:24px}
-.st86-empty>.lic{width:30px;height:30px;opacity:.7}
+<style id="v87css">
+/* v87 · alumno simplificado (demo) */
+html body.st87 #app .st87-h{margin:4px 0 14px}
+html body.st87 #app .st87-h h2{margin:0;font:800 28px/1.1 Outfit,Inter,sans-serif}
+html body.st87 #app .st87-h p{margin:6px 0 0;font-size:14px;opacity:.8}
+html body.st87 #app .st87-h p .link{font-size:13px}
+html body.st87 #app .st87-c{background:rgb(14 41 54);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+html body.st87 #app .st87-c h3{margin:2px 0 8px;font:700 18px Outfit,Inter,sans-serif}
+html body.st87 #app .st87-today{display:flex;gap:12px;align-items:flex-start;background:rgb(11 120 181 / .18);box-shadow:inset 0 0 0 1px rgb(11 120 181 / .5)}
+html body.st87 #app .st87-today .lic{width:22px;height:22px;flex:none;margin-top:2px}
+html body.st87 #app .st87-today small{display:block;opacity:.8;margin-top:2px}
+html body.st87 #app .st87-l{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+html body.st87 #app .st87-tl{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:6px}
+html body.st87 #app .st87-tr{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 8px 6px 12px;border-radius:12px;background:rgb(255 255 255 / .05)}
+html body.st87 #app .st87-tb{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:none!important;box-shadow:none!important;border:0;padding:4px 0;color:rgb(223 236 236)!important;-webkit-text-fill-color:rgb(223 236 236)!important;text-align:left;font:600 15px Inter,sans-serif;cursor:pointer;min-height:40px}
+html body.st87 #app .st87-tb small{font-weight:500;font-size:12.5px;opacity:.7}
+html body.st87 #app .st87-st{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+html body.st87 #app .st87-st.s0{background:rgb(255 255 255 / .08);color:rgb(169 186 183)}
+html body.st87 #app .st87-st.s1{background:rgb(79 209 224 / .15);color:rgb(79 209 224)}
+html body.st87 #app .st87-st.s2{background:rgb(255 140 60 / .16);color:rgb(255 170 110)}
+html body.st87 #app .st87-st.s3{background:rgb(60 200 120 / .16);color:rgb(110 220 150)}
+html body.st87 #app .st87-test{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border:0;border-radius:10px;background:rgb(11 120 181)!important;box-shadow:none!important;color:rgb(255 255 255)!important;-webkit-text-fill-color:rgb(255 255 255)!important;font:700 13px Inter,sans-serif;cursor:pointer}
+html body.st87 #app .st87-test .lic{width:15px;height:15px}
+html body.st87 #app .st87-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+html body.st87 #app .st87-k div{background:rgb(14 41 54);border-radius:14px;padding:10px 12px}
+html body.st87 #app .st87-k b{display:block;font:800 24px Outfit,Inter,sans-serif}
+html body.st87 #app .st87-k span{font-size:12px;opacity:.75}
+html body.st87 #app .st87-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgb(255 255 255 / .06);margin:0 0 14px}
+html body.st87 #app .st87-seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none!important;box-shadow:none!important;color:rgb(169 186 183)!important;-webkit-text-fill-color:rgb(169 186 183)!important;font:600 14px Inter,sans-serif;cursor:pointer}
+html body.st87 #app .st87-seg button.on{background:rgb(79 209 224 / .16)!important;color:rgb(223 236 236)!important;-webkit-text-fill-color:rgb(223 236 236)!important}
+html body.st87 #app .st87-mo{margin:16px 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+html body.st87 #app .st87-hd{margin-bottom:10px}
+html body.st87 #app .st87-dt{margin:0 0 4px;font-weight:700;font-size:14px}
+html body.st87 #app .st87-e{opacity:.75}
+html body.st87 #app .st87-sch{list-style:none;margin:8px 0 0;padding:0}
+html body.st87 #app .st87-sch li{display:grid;grid-template-columns:3.2em 3.6em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid rgb(255 255 255 / .07);font-size:14px}
+html body.st87 #app .st87-ls{display:grid;gap:8px}
+html body.st87 #app .st87-li{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:0;border-radius:14px;background:rgb(14 41 54)!important;box-shadow:none!important;color:rgb(223 236 236)!important;-webkit-text-fill-color:rgb(223 236 236)!important;text-align:left;font:inherit;cursor:pointer}
+html body.st87 #app .st87-li span{flex:1;display:flex;flex-direction:column}
+html body.st87 #app .st87-li small{opacity:.7;font-size:12.5px}
+html body.st87 #app .st87-li i{font-style:normal;opacity:.6;font-size:20px}
+html body.st87 #app .st87-li .lic{width:22px;height:22px}
+html body.st87 #app .st87-tk{margin-top:4px}
+.st87-side{display:none}
 @media (min-width:900px){
- body.st86 #app{max-width:1040px;padding-left:248px}
- html body.st86 #app .st86-chips{display:none}
- .st86-side{display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:248px;padding:18px 12px;background:rgb(6 16 24);border-right:1px solid var(--line)}
- .st86-side>*{position:sticky}
- .st86-brand{top:18px;padding:0 6px 14px}
- .st86-list{top:70px;display:flex;flex-direction:column;gap:2px}
- .st86-list .st86-nh{margin:14px 8px 4px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.55}
- .st86-list .st86-ni{width:100%;background:none;font-size:14px}
- .st86-list .st86-ni:hover{background:rgb(255 255 255 / .05)}
- .st86-list .st86-ni.on{background:rgb(79 209 224 / .14)}
- body.st86 .scr{max-width:720px}
- .st86-blks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body.st87 #app{max-width:820px;padding-left:220px;position:relative}
+ html body.st87 #app .st87-bar{display:none}
+ html body.st87 #app .st87-side{display:flex;flex-direction:column;gap:4px;position:absolute;left:0;top:0;bottom:0;width:220px;padding:18px 12px;background:rgb(6 16 24);border-right:1px solid rgb(255 255 255 / .06)}
+ html body.st87 #app .st87-brand{padding:0 6px 16px}
+ html body.st87 #app .st87-ni{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none!important;box-shadow:none!important;color:rgb(223 236 236)!important;-webkit-text-fill-color:rgb(223 236 236)!important;font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
+ html body.st87 #app .st87-ni.on{background:rgb(79 209 224 / .16)!important}
+ html body.st87 #app .bar .wm{display:none}
 }
-html body.st86 #app .st86-ni{background:rgb(255 255 255 / .06)!important;background-image:none!important;box-shadow:none!important;color:rgb(223 236 236)!important;border:0!important}
-html body.st86 #app .st86-ni.on{background:rgb(79 209 224 / .16)!important;box-shadow:inset 0 0 0 1px rgb(79 209 224 / .6)!important}
-html body.st86 #app .st86-b,html body.st86 #app .st86-more button{background-image:none;box-shadow:none}
-html body.st86 #app .st86-b.c1{background:linear-gradient(160deg,rgb(14 63 84),rgb(6 20 28))!important}
-html body.st86 #app .st86-b.c2{background:linear-gradient(160deg,rgb(94 41 17),rgb(30 13 6))!important}
-html body.st86 #app .st86-b.c3{background:linear-gradient(160deg,rgb(35 88 65),rgb(10 28 20))!important}
-html body.st86 #app .st86-b.c4{background:linear-gradient(160deg,rgb(118 97 47),rgb(36 29 13))!important}
-html body.st86 #app .st86-b *{color:rgb(240 246 246)!important}
-html body.st86 #app .st86-more button{background:rgb(14 41 54)!important;color:rgb(223 236 236)!important}
-html body.st86 #app .st86-nudge{background:rgb(255 140 60 / .14)!important;color:rgb(240 246 246)!important}
-@media (min-width:900px){html body.st86 #app .st86-list .st86-ni{background:none!important}html body.st86 #app .st86-list .st86-ni.on{background:rgb(79 209 224 / .16)!important}body.st86 .bar .wm{display:none}}
-html body.st86 #app .st86-ni,html body.st86 #app .st86-ni *,html body.st86 #app .st86-nudge,html body.st86 #app .st86-nudge *,html body.st86 #app .st86-more button,html body.st86 #app .st86-more button *{color:rgb(223 236 236)!important;-webkit-text-fill-color:rgb(223 236 236)!important;text-shadow:none!important}
-html body.st86 #app .st86-nudge b{color:rgb(255 170 110)!important;-webkit-text-fill-color:rgb(255 170 110)!important}
+/* las tarjetas usan la piel clara de la app: texto oscuro */
+html body.st87 #app .st87-c,html body.st87 #app .st87-k div{color:rgb(16 22 26)}
+html body.st87 #app .st87-tb,html body.st87 #app .st87-tb *{color:rgb(16 22 26)!important;-webkit-text-fill-color:rgb(16 22 26)!important}
+html body.st87 #app .st87-tr{background:rgb(255 255 255 / .6)}
+html body.st87 #app .st87-st.s0{background:rgb(0 0 0 / .07);color:rgb(80 90 96)}
+html body.st87 #app .st87-st.s1{background:rgb(79 209 224 / .25);color:rgb(0 100 115)}
+html body.st87 #app .st87-st.s2{background:rgb(255 140 60 / .22);color:rgb(160 70 10)}
+html body.st87 #app .st87-st.s3{background:rgb(60 200 120 / .22);color:rgb(15 110 55)}
+html body.st87 #app .st87-seg button{color:rgb(70 80 86)!important;-webkit-text-fill-color:rgb(70 80 86)!important}
+html body.st87 #app .st87-seg button.on{background:rgb(11 120 181)!important;color:rgb(255 255 255)!important;-webkit-text-fill-color:rgb(255 255 255)!important}
+html body.st87 #app .st87-c .link{color:rgb(11 90 140)!important;-webkit-text-fill-color:rgb(11 90 140)!important}
+html body.st87 #app .st87-cls{margin:0 2px;font-size:12.5px;opacity:.65}
+@media (min-width:900px){html body.st87 #app nav.st87-bar{display:none!important}html body.st87 #app .st87-ni .lic{color:rgb(223 236 236)!important;stroke:rgb(223 236 236)!important;width:20px;height:20px}}
 </style>
 </body>
 </html>
