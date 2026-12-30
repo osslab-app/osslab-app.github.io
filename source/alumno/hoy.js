@@ -1,0 +1,10 @@
+/* Sprint HOY · tu última clase, la clase de hoy, tareas del profe y racha */
+/* ---------- Hoy ---------- */
+function st87Hoy(){const A=st87Acad(),H=st87Hist(),last=H[0];let tk='';try{tk=tkCard()}catch(e){}
+ let strk='';try{strk=streakTxt()}catch(e){}
+ let nm='';try{nm=String(prof().name||'').split(' ')[0]}catch(e){}
+ let next='';if(A){try{const s=sessFor(A.d,iso(today()),A.k.mid);if(s&&s.c&&s.c.time){next=`<div class="st87-c st87-today">${ic('CalendarDays')}<div><b>${L('Hoy','Today')}: ${esc(s.c.name||'')} · ${esc(s.c.time)}</b><small>${L('Cuando tu profe pase lista, lo que se enseñe aparecerá en tu historial.','When your coach takes attendance, what is taught will appear in your history.')}</small></div></div>`}}catch(e){}}
+ const lastC=last?`<section class="st87-c"><p class="st87-l">${L('Tu última clase','Your last class')}</p><h3>${esc(st87Date(last.ds))} · ${esc(last.c.name||'')}${last.c.time?' '+esc(last.c.time):''}</h3>${last.ts.length?`<ul class="st87-tl">${last.ts.map(id=>st87TRow(id)).join('')}</ul>`:`<p class="small">${L('Tu profe no marcó qué técnica se enseñó.','Your coach did not mark the technique taught.')}</p>`}<button class="link" data-act="tab" data-v="tecn">${L('Ver todo tu historial','See your whole history')} ›</button></section>`:'';
+ const solo=!A?(()=>{const ids=Object.keys(S.tprac||{}).concat(Object.keys(S.tvista||{})).filter(id=>techById(id)&&tState(id)!=='dom').slice(0,4);
+  return `<section class="st87-c"><p class="st87-l">${L('Tus técnicas en foco','Your focus techniques')}</p>${ids.length?`<ul class="st87-tl">${ids.map(id=>st87TRow(id)).join('')}</ul>`:`<p class="small">${L('Elige las técnicas que estás trabajando y sigue aquí su avance.','Pick the techniques you are working on and track them here.')}</p>`}<button class="cta lx sm" data-act="tab" data-v="tec">${L('Elegir técnicas','Pick techniques')}</button></section>`})():'';
+ return `<div class="pad st87">${st87Head(`${L('Hola','Hi')}${nm?', '+esc(nm):''}`,strk)}${next}${lastC}${solo}${tk?`<div class="st87-tk">${tk}</div>`:''}</div>`}

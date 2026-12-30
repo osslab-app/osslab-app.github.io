@@ -1,0 +1,5 @@
+/* Sprint HOY · tu última clase, la clase de hoy, tareas del profe y racha */
+html body.st87 #app .st87-today{display:flex;gap:12px;align-items:flex-start;background:rgb(11 120 181 / .18);box-shadow:inset 0 0 0 1px rgb(11 120 181 / .5)}
+html body.st87 #app .st87-today .lic{width:22px;height:22px;flex:none;margin-top:2px}
+html body.st87 #app .st87-today small{display:block;opacity:.8;margin-top:2px}
+html body.st87 #app .st87-tk{margin-top:4px}

@@ -118,3 +118,13 @@ dh=h[:i]+'<meta name="robots" content="noindex"><script>'+demo_js+'</script>'+h[
 dh=re.sub(r'<title>[^<]*</title>','<title>OSSLAB · Demo en vivo</title>',dh,count=1)
 os.makedirs(os.path.join(HERE,'..','demo'),exist_ok=True)
 open(os.path.join(HERE,'..','demo','index.html'),'w').write(dh);print('ok -> demo/index.html')
+# laboratorios de sprint: la misma demo encerrada en una sola sección del alumno (ver SPRINTS.md)
+LABS={'hoy':'Hoy','tecnicas':'Técnicas','academia':'Academia','yo':'Yo'}
+for k,n in LABS.items():
+    lab='<script>window.OSS_LAB="%s";if(!/[?&]como=/.test(location.search))location.replace(location.pathname+"?como=alumno")</script>'%k
+    lh=dh.replace('<meta name="robots" content="noindex">','<meta name="robots" content="noindex">'+lab,1)
+    lh=re.sub(r'<title>[^<]*</title>','<title>OSSLAB · Laboratorio %s</title>'%n,lh,count=1)
+    os.makedirs(os.path.join(HERE,'..','lab',k),exist_ok=True)
+    open(os.path.join(HERE,'..','lab',k,'index.html'),'w').write(lh)
+idx=open(os.path.join(HERE,'lab_index.html')).read()
+open(os.path.join(HERE,'..','lab','index.html'),'w').write(idx);print('ok -> lab/ (%d secciones)'%len(LABS))

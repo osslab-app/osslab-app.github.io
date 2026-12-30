@@ -192,8 +192,15 @@ ARTHUE=258
 POST=None
 MID='#5F6A8A'
 BLACK='#0A1120'
+ALUMNO=os.path.join(HERE,'..','source','alumno')
+ALUMNO_ORDER=['hoy','tecnicas','academia','yo','shell']   # una pieza por sprint; shell al final (navegación y overrides)
+def assemble(s):
+    js='\n'.join(open(os.path.join(ALUMNO,n+'.js')).read() for n in ALUMNO_ORDER)
+    css='\n'.join(open(os.path.join(ALUMNO,n+'.css')).read() for n in ALUMNO_ORDER)
+    assert '/*@@ALUMNO_JS@@*/' in s and '<!--@@ALUMNO_CSS@@-->' in s
+    return s.replace('/*@@ALUMNO_JS@@*/',js,1).replace('<!--@@ALUMNO_CSS@@-->','<style id="v87css">\n'+css+'</style>',1)
 def build(out):
-    s=open(SRC).read().replace('🏁','⚑')
+    s=assemble(open(SRC).read()).replace('🏁','⚑')
     s=re.sub(r'(?<![-\w])color:var\(--acc\)','color:var(--acct)',s)
     for v_ in ['sca','k2','teal','brand2','brand','pos-t','risk-t']:
         s=re.sub(r'(?<![-\w])color:var\(--'+re.escape(v_)+r'\)','color:var(--'+v_+'-t)',s)

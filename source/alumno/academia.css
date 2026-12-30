@@ -1,0 +1,3 @@
+/* Sprint ACADEMIA · equipo, eventos y horario */
+html body.st87 #app .st87-sch{list-style:none;margin:8px 0 0;padding:0}
+html body.st87 #app .st87-sch li{display:grid;grid-template-columns:3.2em 3.6em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid rgb(255 255 255 / .07);font-size:14px}
